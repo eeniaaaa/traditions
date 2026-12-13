@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>🎆 Les Traditions du Nouvel An 🌍</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', serif;
+    background: linear-gradient(180deg, #1a0a2e 0%, #2d1b4e 50%, #4a2c6e 100%);
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* === СНЕЖИНКИ === */
+  #snow-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .snowflake {
+    position: absolute;
+    top: -10%;
+    color: #fff;
+    user-select: none;
+    animation: fall linear infinite;
+    text-shadow: 0 0 8px rgba(255,255,255,0.9);
+  }
+  @keyframes fall {
+    0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity: 1; }
+    50%  { transform: translateY(50vh) translateX(40px) rotate(180deg); }
+    100% { transform: translateY(110vh) translateX(-30px) rotate(360deg); opacity: 0.2; }
+  }
+
+  /* === КОНТЕЙНЕР ИГРЫ === */
+  .game-container {
+    position: relative;
+    z-index: 10;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .header {
+    text-align: center;
+    padding: 25px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 20px;
+    border: 3px solid #ffd700;
+    box-shadow: 0 0 40px rgba(255,215,0,0.5);
+    margin-bottom: 25px;
+    backdrop-filter: blur(5px);
+  }
+  .header h1 {
+    font-size: 2.4em;
+    color: #ffd700;
+    text-shadow: 3px 3px 6px #000, 0 0 20px #ff6b6b;
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+  }
+  .header .subtitle {
+    color: #e0e0ff;
+    font-style: italic;
+    font-size: 1.1em;
+  }
+
+  .progress-bar {
+    background: rgba(0,0,0,0.5);
+    border-radius: 25px;
+    height: 30px;
+    overflow: hidden;
+    border: 2px solid #ffd700;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff4444, #ffd700, #44ff44, #4488ff);
+    width: 0%;
+    transition: width 0.5s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: #000;
+    font-size: 0.95em;
+    text-shadow: 1px 1px 2px rgba(255,255,255,0.5);
+  }
+
+  .card {
+    background: rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 35px;
+    border: 2px solid #ffd700;
+    box-shadow: 0 10px 50px rgba(0,0,0,0.6);
+    backdrop-filter: blur(10px);
+    margin-bottom: 25px;
+  }
+
+  .level-title {
+    color: #ffd700;
+    font-size: 1.7em;
+    margin-bottom: 18px;
+    text-align: center;
+    text-shadow: 2px 2px 5px #000;
+  }
+  .level-desc {
+    text-align: center;
+    color: #e0e0ff;
+    margin-bottom: 25px;
+    font-style: italic;
+    line-height: 1.6;
+    font-size: 1.05em;
+  }
+
+  /* === 3D КАРТОЧКИ === */
+  .cards-3d {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin: 25px 0;
+  }
+  .card-3d {
+    background: linear-gradient(145deg, #ffffff, #d0d0d0);
+    border-radius: 15px;
+    padding: 18px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    transform-style: preserve-3d;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.5), inset 0 -4px 10px rgba(0,0,0,0.2);
+    color: #222;
+    font-weight: bold;
+    border: 3px solid #ffd700;
+    font-size: 0.95em;
+    user-select: none;
+  }
+  .card-3d:hover {
+    transform: translateY(-6px) rotateX(12deg) rotateY(-6deg) scale(1.06);
+    box-shadow: 0 18px 30px rgba(255,215,0,0.6);
+  }
+  .card-3d.selected {
+    background: linear-gradient(145deg, #ffd700, #ff6b35);
+    color: #fff;
+    border-color: #ff0;
+  }
+  .card-3d.correct {
+    background: linear-gradient(145deg, #44ff44, #00aa00);
+    color: #fff;
+    border-color: #0f0;
+    cursor: default;
+  }
+  .card-3d.wrong {
+    background: linear-gradient(145deg, #ff4444, #aa0000);
+    color: #fff;
+    border-color: #f00;
+    animation: shake 0.5s;
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-12px); }
+    75% { transform: translateX(12px); }
+  }
+
+  /* === КНОПКИ === */
+  .btn {
+    background: linear-gradient(145deg, #ff4444, #cc0000);
+    color: #fff;
+    border: 3px solid #ffd700;
+    padding: 14px 35px;
+    font-size: 1.15em;
+    border-radius: 35px;
+    cursor: pointer;
+    font-weight: bold;
+    margin: 12px 6px;
+    transition: all 0.3s;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    font-family: inherit;
+    user-select: none;
+  }
+  .btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(255,215,0,0.7);
+  }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-center { text-align: center; }
+
+  /* === ОПЦИИ === */
+  .options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 25px 0;
+  }
+  .option {
+    background: rgba(255,255,255,0.15);
+    border: 2px solid #ffd700;
+    padding: 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+    color: #fff;
+    text-align: center;
+    font-size: 1.05em;
+    user-select: none;
+  }
+  .option:hover {
+    background: rgba(255,215,0,0.35);
+    transform: scale(1.04);
+  }
+  .option.correct { background: #22aa22; border-color: #0f0; cursor: default; }
+  .option.wrong { background: #aa2222; border-color: #f00; cursor: default; }
+
+  /* === ПОЛЕ ВВОДА === */
+  input[type="text"], textarea {
+    background: rgba(255,255,255,0.25);
+    border: 2px solid #ffd700;
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-size: 1.1em;
+    width: 100%;
+    margin: 8px 0;
+    font-family: inherit;
+  }
+  input[type="text"]::placeholder, textarea::placeholder { color: #bbb; }
+
+  /* === ТЕКСТ С ПРОПУСКАМИ === */
+  .story-text {
+    background: rgba(0,0,0,0.4);
+    padding: 25px;
+    border-radius: 15px;
+    line-height: 2.2;
+    font-size: 1.1em;
+    border-left: 5px solid #ffd700;
+  }
+  .blank {
+    display: inline-block;
+    min-width: 120px;
+    border-bottom: 3px dashed #ffd700;
+    padding: 3px 10px;
+    margin: 0 4px;
+    color: #ffd700;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  /* === СЛОВА-ПОДСКАЗКИ === */
+  .word-bank {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+    justify-content: center;
+  }
+  .word-chip {
+    background: linear-gradient(145deg, #ffd700, #ff8800);
+    color: #000;
+    padding: 8px 16px;
+    border-radius: 25px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid #fff;
+    font-size: 0.95em;
+    user-select: none;
+  }
+  .word-chip:hover { transform: scale(1.12); }
+  .word-chip.used { opacity: 0.3; cursor: not-allowed; pointer-events: none; }
+
+  /* === FEEDBACK === */
+  .feedback {
+    text-align: center;
+    padding: 18px;
+    border-radius: 12px;
+    margin: 18px 0;
+    font-size: 1.15em;
+    font-weight: bold;
+    display: none;
+  }
+  .feedback.success {
+    background: rgba(34,170,34,0.35);
+    border: 2px solid #44ff44;
+    color: #aaffaa;
+    display: block;
+  }
+  .feedback.error {
+    background: rgba(170,34,34,0.35);
+    border: 2px solid #ff4444;
+    color: #ffaaaa;
+    display: block;
+  }
+
+  /* === СОРТИРОВКА === */
+  .sort-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin: 25px 0;
+  }
+  .sort-zone {
+    background: rgba(0,0,0,0.35);
+    border: 3px dashed #ffd700;
+    border-radius: 15px;
+    padding: 18px;
+    min-height: 220px;
+    cursor: pointer;
+  }
+  .sort-zone h3 {
+    text-align: center;
+    color: #ffd700;
+    margin-bottom: 12px;
+    font-size: 1.2em;
+  }
+  .sort-zone .item {
+    background: rgba(255,255,255,0.25);
+    padding: 10px;
+    margin: 6px 0;
+    border-radius: 10px;
+    text-align: center;
+    border: 1px solid #fff;
+  }
+
+  /* === КАРТОЧКА СТРАНЫ === */
+  .country-card {
+    background: linear-gradient(145deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05));
+    border: 2px solid #ffd700;
+    border-radius: 15px;
+    padding: 20px;
+    margin: 15px 0;
+    text-align: center;
+  }
+  .country-card .flag {
+    font-size: 4em;
+    margin-bottom: 10px;
+  }
+  .country-card h3 {
+    color: #ffd700;
+    font-size: 1.4em;
+    margin-bottom: 10px;
+  }
+
+  /* === ФИНАЛ === */
+  .final-screen {
+    text-align: center;
+    padding: 45px;
+  }
+  .final-screen h2 {
+    font-size: 2.8em;
+    color: #ffd700;
+    text-shadow: 3px 3px 8px #000;
+    margin-bottom: 25px;
+  }
+  .stars {
+    font-size: 3.5em;
+    margin: 25px 0;
+  }
+
+  @media (max-width: 700px) {
+    .sort-container { grid-template-columns: 1fr; }
+    .header h1 { font-size: 1.6em; }
+    .cards-3d { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<div id="snow-container"></div>
+
+<div class="game-container">
+  <div class="header">
+    <h1>🎆 Les Traditions du Nouvel An 🌍</h1>
+    <div class="subtitle">Voyage à travers le monde — Jeu avancé de français</div>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress">Niveau 1 / 15</div>
+  </div>
+
+  <div id="game-area"></div>
+</div>
+
+<script>
+/* === СНЕЖИНКИ === */
+const snowContainer = document.getElementById('snow-container');
+const flakes = ['❄','❅','❆','✻','✼','*','✦'];
+for (let i = 0; i < 70; i++) {
+  const s = document.createElement('div');
+  s.className = 'snowflake';
+  s.textContent = flakes[Math.floor(Math.random()*flakes.length)];
+  s.style.left = Math.random()*100 + '%';
+  s.style.fontSize = (Math.random()*22 + 12) + 'px';
+  s.style.animationDuration = (Math.random()*12 + 9) + 's';
+  s.style.animationDelay = Math.random()*12 + 's';
+  s.style.opacity = Math.random()*0.7 + 0.3;
+  snowContainer.appendChild(s);
+}
+
+/* === ДАННЫЕ === */
+const vocab = {
+  preparations: [
+    {fr:"le Nouvel An", ru:"Новый год"},
+    {fr:"le réveillon", ru:"праздничный ужин"},
+    {fr:"le compte à rebours", ru:"обратный отсчёт"},
+    {fr:"minuit", ru:"полночь"},
+    {fr:"les douze coups de minuit", ru:"двенадцать ударов часов"},
+    {fr:"les festivités", ru:"праздничные торжества"},
+    {fr:"les préparatifs", ru:"приготовления"},
+    {fr:"les décorations", ru:"украшения"},
+    {fr:"les feux d'artifice", ru:"фейерверки"},
+    {fr:"les cotillons", ru:"праздничные украшения"}
+  ],
+  food: [
+    {fr:"le champagne", ru:"шампанское"},
+    {fr:"les huîtres", ru:"устрицы"},
+    {fr:"le foie gras", ru:"фуа-гра"},
+    {fr:"le saumon fumé", ru:"копчёный лосось"},
+    {fr:"les fruits de mer", ru:"морепродукты"},
+    {fr:"la bûche de Noël", ru:"рождественское полено"},
+    {fr:"les friandises", ru:"сладости"},
+    {fr:"trinquer", ru:"чокаться"},
+    {fr:"porter un toast", ru:"произносить тост"},
+    {fr:"se régaler", ru:"наслаждаться едой"}
+  ],
+  actions: [
+    {fr:"faire la fête", ru:"праздновать"},
+    {fr:"danser jusqu'au matin", ru:"танцевать до утра"},
+    {fr:"s'embrasser à minuit", ru:"целоваться в полночь"},
+    {fr:"échanger des cadeaux", ru:"обмениваться подарками"},
+    {fr:"souhaiter ses meilleurs vœux", ru:"передавать пожелания"},
+    {fr:"prendre de bonnes résolutions", ru:"давать обещания на НГ"},
+    {fr:"se réunir en famille", ru:"собираться семьёй"},
+    {fr:"accueillir la nouvelle année", ru:"встречать новый год"},
+    {fr:"tourner la page", ru:"перевернуть страницу"},
+    {fr:"faire un vœu", ru:"загадывать желание"}
+  ],
+  wishes: [
+    {fr:"Bonne année !", ru:"С Новым годом!"},
+    {fr:"Meilleurs vœux !", ru:"Наилучшие пожелания!"},
+    {fr:"Bonne santé et beaucoup de bonheur !", ru:"Здоровья и счастья!"},
+    {fr:"Que cette année soit pleine de joie !", ru:"Пусть год будет радостным!"},
+    {fr:"Tous mes vœux de réussite !", ru:"Желаю успехов!"},
+    {fr:"Une nouvelle année, un nouveau départ !", ru:"Новый год — новое начало!"}
+  ]
+};
+
+const countries = [
+  {flag:"🇪🇸", name:"Espagne", tradition:"Les douze raisins porte-bonheur",
+   desc:"À minuit, on mange douze raisins. Chaque raisin symbolise un mois de l'année. Cette tradition apporte la chance et la prospérité."},
+  {flag:"🇮🇹", name:"Italie", tradition:"Les lentilles porte-bonheur",
+   desc:"On mange des lentilles qui symbolisent la richesse. Beaucoup de personnes portent des vêtements rouges, symbole de chance."},
+  {flag:"🇯🇵", name:"Japon", tradition:"Les 108 coups de cloche",
+   desc:"Dans les temples bouddhistes, on sonne les cloches 108 fois. Cela symbolise la purification des esprits et des soucis de l'année passée."},
+  {flag:"🇧🇷", name:"Brésil", tradition:"S'habiller en blanc",
+   desc:"Les gens portent des vêtements blancs, symbole de paix et de calme. Sur la côte, on saute sept vagues en faisant un vœu à chacune."},
+  {flag:"🏴󠁧󠁢󠁳󠁣󠁴󠁿", name:"Écosse", tradition:"Le first-footing",
+   desc:"La première personne qui franchit le seuil après minuit apporte de la chance. Elle peut offrir du pain ou du sel, symboles de prospérité."},
+  {flag:"🇩🇰", name:"Danemark", tradition:"Sauter dans la nouvelle année",
+   desc:"À minuit, les gens sautent des chaises ou canapés, entrant symboliquement dans la nouvelle année. On casse aussi la vaisselle chez les amis."},
+  {flag:"🇵🇭", name:"Philippines", tradition:"Les fruits ronds",
+   desc:"Sur la table, on place douze fruits ronds qui symbolisent les pièces de monnaie. Certains portent des vêtements à pois pour attirer la richesse."},
+  {flag:"🇬🇷", name:"Grèce", tradition:"La vassilopita",
+   desc:"On prépare un gâteau spécial avec une pièce cachée à l'intérieur. La personne qui reçoit la part avec la pièce sera chanceuse toute l'année."},
+  {flag:"🇫🇷", name:"France", tradition:"Le réveillon de la Saint-Sylvestre",
+   desc:"Les Français se réunissent pour un repas festif avec des huîtres, du foie gras et du saumon fumé. À minuit, on échange les vœux et on envoie des cartes en janvier."}
+];
+
+/* === СОСТОЯНИЕ ИГРЫ === */
+let currentLevel = 0;
+let score = 0;
+const TOTAL_LEVELS = 15;
+const gameArea = document.getElementById('game-area');
+
+function updateProgress() {
+  const p = document.getElementById('progress');
+  const percent = Math.min(100, Math.round(((currentLevel)/TOTAL_LEVELS)*100));
+  p.style.width = percent + '%';
+  p.textContent = `Niveau ${currentLevel+1} / ${TOTAL_LEVELS} — Score: ${score}`;
+}
+
+function showFeedback(msg, ok) {
+  const f = document.createElement('div');
+  f.className = 'feedback ' + (ok ? 'success' : 'error');
+  f.textContent = msg;
+  gameArea.appendChild(f);
+  setTimeout(() => f.remove(), 2800);
+}
+
+function nextLevel() {
+  currentLevel++;
+  if (currentLevel >= TOTAL_LEVELS) {
+    showFinal();
+  } else {
+    renderLevel(currentLevel);
+  }
+  updateProgress();
+}
+
+/* === РЕНДЕР УРОВНЕЙ === */
+function renderLevel(n) {
+  switch(n) {
+    case 0: renderIntro(); break;
+    case 1: renderMatchPrep(); break;
+    case 2: renderMatchFood(); break;
+    case 3: renderMatchActions(); break;
+    case 4: renderGuessTradition(); break;
+    case 5: renderGuessCountry(); break;
+    case 6: renderFillText(); break;
+    case 7: renderBuildSentence(); break;
+    case 8: renderTraditionQuestions(); break;
+    case 9: renderChooseWish(); break;
+    case 10: renderMatchExpressions(); break;
+    case 11: renderSort(); break;
+    case 12: renderB1Text(); break;
+    case 13: renderDiscussion(); break;
+    case 14: renderFinalTest(); break;
+  }
+}
+
+/* === УРОВЕНЬ 0: ВСТУПЛЕНИЕ === */
+function renderIntro() {
+  gameArea.innerHTML = `
+    <div class="card">
+      <div class="level-title">🌍 Bienvenue dans le voyage !</div>
+      <div class="level-desc">
+        Découvrez les traditions du Nouvel An à travers le monde !<br>
+        Vous allez apprendre le vocabulaire, explorer 9 pays et leurs coutumes uniques.<br><br>
+        🎯 <b>15 niveaux</b> vous attendent : vocabulaire, traditions, expressions, et plus encore !<br>
+        Bonne chance et bonne année d'avance ! 🎆
+      </div>
+      <div class="btn-center">
+        <button class="btn" id="startBtn">Commencer le voyage 🚀</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('startBtn').addEventListener('click', nextLevel);
+  updateProgress();
+}
+
+/* === УРОВЕНЬ 1: СОПОСТАВЛЕНИЕ - Preparations === */
+function renderMatchPrep() {
+  const subset = vocab.preparations.slice(0, 6);
+  const shuffledWords = [...subset].sort(() => Math.random()-0.5);
+  const shuffledRu = [...subset].sort(() => Math.random()-0.5);
+  let selectedWord = null;
+  let matched = 0;
+
+  gameArea.innerHTML = `
+    <div class="card">
+      <div class="level-title">Niveau 1 — Préparations du Nouvel An 🎄</div>
+      <div class="level-desc">Associez les mots français à leur traduction russe.</div>
+      <div class="cards-3d" id="words"></div>
+      <div class="cards-3d" id="ru"></div>
+    </div>
+  `;
+  const wordsDiv = document.getElementById('words');
+  const ruDiv = document.getElementById('ru');
+
+  shuffledWords.forEach(w => {
+    const d = document.createElement('div');
+    d.className = 'card-3d';
+    d.textContent = w.fr;
+    d.dataset.id = w.fr;
+    d.addEventListener('click', () => {
+      if (d.classList.contains('correct')) return;
+      wordsDiv.querySelectorAll('.card-3d').forEach(c => c.classList.remove('selected'));
+      d.classList.add('selected');
+      selectedWord = w.fr;
+    });
+    wordsDiv.appendChild(d);
+  });
+
+  shuffledRu.forEach(w => {
+    const d = document.createElement('div');
+    d.className = 'card-3d';
+    d.textContent = w.ru;
+    d.dataset.id = w.fr;
+    d.addEventListener('click', () => {
+      if (!selectedWord || d.classList.contains('correct')) return;
+      const wordCard = wordsDiv.querySelector(`[data-id="${CSS.escape(selectedWord)}"]`);
+      if (selectedWord === w.fr) {
+        wordCard.classList.remove('selected');
+        wordCard.classList.add('correct');
+        d.classList.add('correct');
+        matched++;
+        score += 5;
+        updateProgress();
+        if (matched === subset.length) {
+          showFeedback("🎉 Excellent ! Vous connaissez les préparatifs !", true);
+          setTimeout(nextLevel, 1800);
+        }
+      } else {
+        wordCard.classList.add('wrong');
+        d.classList.add('wrong');
+        setTimeout(() => {
+          wordCard.classList.remove('wrong','selected');
+          d.classList.remove('wrong');
+        }, 700);
+      }
+      selectedWord = null;
+    });
+    ruDiv.appendChild(d);
+  });
+}
+
+/* === УРОВЕНЬ 2: СОПОСТАВЛЕНИЕ - Food === */
+function renderMatchFood() {
+  const subset = vocab.food.slice(0, 6);
+  const shuffledWords = [...subset].sort(() => Math.random()-0.5);
+  const shuffledRu = [...subset].sort(() => Math.random()-0.5);
+  let selectedWord = null;
+  let matched = 0;
+
+  gameArea.innerHTML = `
+    <div class="card">
+      <div class="level-title">Niveau 2 — Le repas de fête 🍾</div>
+      <div class="level-desc">Associez les plats et boissons à leur traduction.</div>
+      <div class="cards-3d" id="words"></div>
+      <div class="cards-3d" id="ru"></div>
+    </div>
+  `;
+  const wordsDiv = document.getElementById('words');
+  const ruDiv = document.getElementById('ru');
+
+  shuffledWords.forEach(w => {
+    const d = document.createElement('div');
+    d.className = 'card-3d';
+    d.textContent = w.fr;
+    d.dataset.id = w.fr;
+    d.addEventListener('click', () => {
+      if (d.classList.contains('correct')) return;
+      wordsDiv.querySelectorAll('.card-3d').forEach(c => c.classList.remove('selected'));
+      d.classList.add('selected');
+      selectedWord = w.fr;
+    });
+    wordsDiv.appendChild(d);
+  });
+
+  shuffledRu.forEach(w => {
+    const d = document.createElement('div');
+    d.className = 'card-3d';
+    d.textContent = w.ru;
+    d.dataset.id = w.fr;
+    d.addEventListener('click', () => {
+      if (!selectedWord || d.classList.contains('correct')) return;
+      const wordCard = wordsDiv.querySelector(`[data-id="${CSS.escape(selectedWord)}"]`);
+      if (selectedWord === w.fr) {
+        wordCard.classList.remove('selected');
+        wordCard.classList.add('correct');
+        d.classList.add('correct');
+        matched++;
+        score += 5;
+        updateProgress();
+        if (matched === subset.length) {
+          showFeedback("🎊 Parfait ! Bon appétit !", true);
+          setTimeout(nextLevel, 1800);
+        }
+      } else {
+        wordCard.classList.add('wrong');
+        d.classList.add('wrong');
+        setTimeout(() => {
+          wordCard.classList.remove('wrong','selected');
+          d.classList.remove('wrong');
+        }, 700);
+      }
+      selectedWord = null;
+    });
+    ruDiv.appendChild(d);
+  });
+}
+
+/* === УРОВЕНЬ 3: СОПОСТАВЛЕНИЕ - Actions === */
+function renderMatchActions() {
+  const subset = vocab.actions.slice(0, 6);
+  const shuffledWords = [...subset].sort(() => Math.random()-0.5);
+  const shuffledRu = [...subset].sort(() => Math.random()-0.5);
+  let selectedWord = null;
+  let matched = 0;
+
+  gameArea.innerHTML = `
+    <div class="card">
+      <div class="level-title">Niveau 3 — Les activités et émotions 🎉</div>
+      <div class="level-desc">Associez les verbes et expressions à leur traduction.</div>
+      <div class="cards-3d" id="words"></div>
+      <div class="cards-3d" id="ru"></div>
+    </div>
+  `;
+  const wordsDiv = document.getElementById('words');
+  const ruDiv = document.getElementById('ru');
+
+  shuffledWords.forEach(w => {
+    const d = document.createElement('div');
+    d.className = 'card-3d';
+    d.textContent = w.fr;
+    d.dataset.id = w.fr;
+    d.addEventListener('click', () => {
+      if (d.classList.contains('correct')) return;
+      wordsDiv.querySelectorAll('.card-3d').forEach(c => c.classList.remove('selected'));
+      d.classList.add('selected');
+      selectedWord = w.fr;
+    });
+    wordsDiv.appendChild(d);
+  });
+
+  shuffledRu.forEach(w => {
+    const d = document.createElement('div');
+    d.className = 'card-3d';
+    d.textContent = w.ru;
+    d.dataset.id = w.fr;
+    d.addEventListener('click', () => {
+      if (!selectedWord || d.classList.contains('correct')) return;
+      const wordCard = wordsDiv.querySelector(`[data-id="${CSS.escape(selectedWord)}"]`);
+      if (selectedWord === w.fr) {
+        wordCard.classList.remove('selected');
+        wordCard.classList.add('correct');
+        d.classList.add('correct');
+        matched++;
+        score += 5;
+        updateProgress();
+        if (matched === subset.length) {
+          showFeedback("✨ Magnifique ! Vous êtes prêt à faire la fête !", true);
+          setTimeout(nextLevel, 1800);
+        }
+      } else {
+        wordCard.classList.add('wrong');
+        d.classList.add('wrong');
+        setTimeout(() => {
+          wordCard.classList.remove('wrong','selected');
+          d.classList.remove('wrong');
+        }, 700);
+      }
+      selectedWord = null;
+    });
+    ruDiv.appendChild(d);
+  });
+}
+
+/* === УРОВЕНЬ 4: УГАДАЙ ТРАДИЦИЮ === */
+function renderGuessTradition() {
+  const allCountries = [...countries].sort(() => Math.random()-0.5);
+  let current = 0;
+  let correct = 0;
+
+  function render() {
+    if (current >= allCountries.length) {
+      showFeedback(`🌍 ${correct}/${allCountries.length} — Vous êtes un expert des traditions !`, true);
+      setTimeout(nextLevel, 1800);
+      return;
+    }
+    const c = allCountries[current];
+    const options = [c.tradition];
+    while (options.length < 4) {
+      const r = countries[Math.floor(Math.random()*countries.length)].tradition;
+      if (!options.includes(r)) options.push(r);
+    }
+    options.sort(() => Math.random()-0.5);
+
+    gameArea.innerHTML = `
+      <div class="card">
+        <div class="level-title">Niveau 4 — Quelle tradition ? 🗺️</div>
+        <div class="level-desc">Pays ${current+1}/${allCountries.length}</div>
+        <div class="country-card">
+          <div class="flag">${c.flag}</div>
+          <h3>${c.name}</h3>
+          <p style="font-style:italic; color:#e0e0ff;">${c.desc}</p>
+        </div>
+        <div class="options" id="opts"></div>
+      </div>
+    `;
+    const opts = document.getElementById('opts');
+    options.forEach(o => {
+      const d = document.createElement('div');
+      d.className = 'option';
+      d.textContent = o;
+      d.addEventListener('click', () => {
+        if (d.classList.contains('correct') || d.classList.contains('wrong')) return;
+        if (o === c.tradition) {
+          d.classList.add('correct');
+          correct++; score += 8;
+        } else {
+          d.classList.add('wrong');
+          opts.querySelectorAll('.option').forEach(el => {
+            if (el.textContent === c.tradition) el.classList.add('correct');
+          });
+        }
+        opts.querySelectorAll('.option').forEach(el => el.style.pointerEvents = 'none');
+        updateProgress();
+        setTimeout(() => { current++; render(); }, 1600);
+      });
+      opts.appendChild(d);
+    });
+  }
+  render();
+}
+
+/* === УРОВЕНЬ 5: УГАДАЙ СТРАНУ === */
+function renderGuessCountry() {
+  const allCountries = [...countries].sort(() => Math.random()-0.5);
+  let current = 0;
+  let correct = 0;
+
+  function render() {
+    if (current >= allCountries.length) {
+      showFeedback(`🏆 ${correct}/${allCountries.length} — Vous connaissez bien le monde !`, true);
+      setTimeout(nextLevel, 1800);
+      return;
+    }
+    const c = allCountries[current];
+    const options = [c.name];
+    while (options.length < 4) {
+      const r = countries[Math.floor(Math.random()*countries.length)].name;
+      if (!options.includes(r)) options.push(r);
+    }
+    options.sort(() => Math.random()-0.5);
+
+    gameArea.innerHTML = `
+      <div class="card">
+        <div class="level-title">Niveau 5 — Dans quel pays ? 🌐</div>
+        <div class="level-desc">Question ${current+1}/${allCountries.length}</div>
+        <div style="background:rgba(0,0,0,0.4); padding:20px; border-radius:15px; margin:20px 0; text-align:center; font-size:1.15em;">
+          <b style="color:#ffd700;">${c.tradition}</b><br><br>
+          <span style="font-style:italic;">${c.desc}</span>
+        </div>
+        <div class="options" id="opts"></div>
+      </div>
+    `;
+    const opts = document.getElementById('opts');
+    options.forEach(o => {
+      const d = document.createElement('div');
+      d.className = 'option';
+      d.textContent = o;
+      d.addEventListener('click', () => {
+        if (d.classList.contains('correct') || d.classList.contains('wrong')) return;
+        if (o === c.name) {
+          d.classList.add('correct');
+          correct++; score += 8;
+        } else {
+          d.classList.add('wrong');
+          opts.querySelectorAll('.option').forEach(el => {
+            if (el.textContent === c.name) el.classList.add('correct');
+          });
+        }
+        opts.querySelectorAll('.option').forEach(el => el.style.pointerEvents = 'none');
+        updateProgress();
+        setTimeout(() => { current++; render(); }, 1600);
+      });
+      opts.appendChild(d);
+    });
+  }
+  render();
+}
+
+/* === УРОВЕНЬ 6: ЗАПОЛНИТЬ ТЕКСТ === */
+function renderFillText() {
+  const story = `Le 31 décembre, c'est {1} dans de nombreux pays. En {2}, les gens mangent douze {3} à minuit pour attirer la chance. En {4}, on mange des {5} qui symbolisent la richesse. Au {6}, les cloches des temples sonnent 108 fois pour {7} les esprits. Au {8}, les gens portent des vêtements {9}, symbole de paix. En {10}, la première personne qui franchit le {11} apporte de la chance. En {12}, on prépare un gâteau avec une {13} cachée à l'intérieur. En {14}, les familles se réunissent pour le {15} de la Saint-Sylvestre.`;
+  const blanks = {
+    "1":"le Nouvel An", "2":"Espagne", "3":"raisins", "4":"Italie", "5":"lentilles",
+    "6":"Japon", "7":"purifier", "8":"Brésil", "9":"blancs", "10":"Écosse",
+    "11":"seuil", "12":"Grèce", "13":"pièce", "14":"France", "15":"réveillon"
+  };
+  const bank = Object.values(blanks).sort(() => Math.random()-0.5);
+  const answers = {};
+  let currentBlank = "1";
+
+  function render() {
+    let html = story;
+    for (let k in blanks) {
+      const val = answers[k] || "______";
+      html = html.replace(`{${k}}`, `<span class="blank" data-k="${k}">${val}</span>`);
+    }
+    gameArea.innerHTML = `
+      <div class="card">
+        <div class="level-title">Niveau 6 — Compléter le texte 📖</div>
+        <div class="level-desc">Cliquez sur un trou, puis sur le mot juste.</div>
+        <div class="story-text">${html}</div>
+        <div class="word-bank" id="bank"></div>
+      </div>
+    `;
+    document.querySelectorAll('.blank').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.blank').forEach(x => x.style.background = '');
+        b.style.background = 'rgba(255,215,0,0.35)';
+        currentBlank = b.dataset.k;
+      });
+    });
+    const bankDiv = document.getElementById('bank');
+    bank.forEach(w => {
+      const c = document.createElement('span');
+      c.className = 'word-chip';
+      c.textContent = w;
+      if (Object.values(answers).includes(w)) c.classList.add('used');
+      c.addEventListener('click', () => {
+        if (!currentBlank) return;
+        answers[currentBlank] = w;
+        score += 3;
+        updateProgress();
+        if (Object.keys(answers).length === Object.keys(blanks).length) {
+          let allCorrect = true;
+          for (let k in blanks) {
+            if (answers[k] !== blanks[k]) { allCorrect = false; break; }
+          }
+          if (allCorrect) {
+            showFeedback("🎊 Texte parfait !", true);
+            setTimeout(nextLevel, 1800);
+          } else {
+            let html2 = story;
+            for (let k in blanks) {
+              const correct = blanks[k];
+              const given = answers[k];
+              const col = given === correct ? '#88ff88' : '#ff8888';
+              html2 = html2.replace(`{${k}}`, `<span class="blank" style="color:${col}">${given} (${correct})</span>`);
+            }
+            gameArea.innerHTML = `
+              <div class="card">
+                <div class="level-title">📖 Résultat</div>
+                <div class="story-text">${html2}</div>
+                <div class="btn-center"><button class="btn" id="contBtn">Continuer →</button></div>
+              </div>
+            `;
+            document.getElementById('contBtn').addEventListener('click', nextLevel);
+          }
+        } else {
+          render();
+        }
+      });
+      bankDiv.appendChild(c);
+    });
+  }
+  render();
+}
+
+/* === УРОВЕНЬ 7: СОСТАВИТЬ ПРЕДЛОЖЕНИЕ === */
+function renderBuildSentence() {
+  const sentences = [
+    {words:["En","Espagne","on","mange","douze","raisins","à","minuit"], correct:"En Espagne on mange douze raisins à minuit"},
+    {words:["Au","Japon","les","cloches","sonnent","108","fois"], correct:"Au Japon les cloches sonnent 108 fois"},
+    {words:["En","Italie","les","lentilles","symbolisent","la","richesse"], correct:"En Italie les lentilles symbolisent la richesse"},
+    {words:["Au","Brésil","les","gens","portent","des","vêtements","blancs"], correct:"Au Brésil les gens portent des vêtements blancs"},
+    {words:["En","Écosse","le","premier","visiteur","apporte","de","la","chance"], correct:"En Écosse le premier visiteur apporte de la chance"}
+  ];
+  let current = 0;
+  let correct = 0;
+
+  function render() {
+    if (current >= sentences.length) {
+      showFeedback(`✅ ${correct}/${sentences.length} phrases correctes !`, true);
+      setTimeout(nextLevel, 1800);
+      return;
+    }
+    const s = sentences[current];
+    const shuffled = [...s.words].sort(() => Math.random()-0.5);
+    const ordered = [];
+
+    gameArea.innerHTML = `
+      <div class="card">
+        <div class="level-title">Niveau 7 — Composer la phrase 🔤</div>
+        <div class="level-desc">Phrase ${current+1}/${sentences.length} — Cliquez sur les mots dans le bon ordre.</div>
+        <div style="background:rgba(0,0,0,0.4); padding:20px; border-radius:15px; min-height:80px; margin:20px 0; border:2px dashed #ffd700;" id="result">
+          <i style="color:#aaa;">Votre phrase apparaîtra ici...</i>
+        </div>
+        <div class="word-bank" id="bank"></div>
+      </div>
+    `;
+    const bank = document.getElementById('bank');
+    shuffled.forEach(w => {
+      const c = document.createElement('span');
+      c.className = 'word-chip';
+      c.textContent = w;
+      c.addEventListener('click', () => {
+        if (c.classList.contains('used')) return;
+        ordered.push(w);
+        c.classList.add('used');
+        const result = document.getElementById('result');
+        result.innerHTML = ordered.join(' ');
+        score += 2;
+        updateProgress();
+        if (ordered.length === s.words.length) {
+          const userSentence = ordered.join(' ');
+          if (userSentence === s.correct) {
+            showFeedback("🎉 Phrase correcte !", true);
+            correct++;
+            setTimeout(() => { current++; render(); }, 1200);
+          } else {
+            showFeedback(`❌ La phrase correcte était : "${s.correct}"`, false);
+            setTimeout(() => { current++; render(); }, 2200);
+          }
+        }
+      });
+      bank.appendChild(c);
+    });
+  }
+  render();
+}
+
+/* === УРОВЕНЬ 8: ВОПРОСЫ О ТРАДИЦИЯХ === */
+function renderTraditionQuestions() {
+  const questions = [
+    {q:"Pourquoi mange-t-on douze raisins en Espagne ?", options:["Pour la santé","Pour attirer la chance","Pour la richesse","Pour l'amour"], correct:"Pour attirer la chance"},
+    {q:"Que symbolisent les lentilles en Italie ?", options:["La santé","L'amour","La richesse","La paix"], correct:"La richesse"},
+    {q:"Pourquoi sonne-t-on les cloches 108 fois au Japon ?", options:["Pour faire la fête","Pour purifier les esprits","Pour appeler la chance","Pour célébrer"], correct:"Pour purifier les esprits"},
+    {q:"Que portent les gens au Brésil pour symboliser la paix ?", options:["Des vêtements rouges","Des vêtements blancs","Des vêtements noirs","Des vêtements verts"], correct:"Des vêtements blancs"},
+    {q:"Qu'apporte le premier visiteur en Écosse ?", options:["De l'argent","De la chance","Des fleurs","Des cadeaux"], correct:"De la chance"},
+    {q:"Que fait-on au Danemark à minuit ?", options:["On danse","On chante","On saute des chaises","On prie"], correct:"On saute des chaises"},
+    {q:"Que symbolisent les fruits ronds aux Philippines ?", options:["Les mois de l'année","Les pièces de monnaie","Les étoiles","Les fleurs"], correct:"Les pièces de monnaie"},
+    {q:"Qu'est-ce qu'on cache dans la vassilopita en Grèce ?", options:["Un bijou","Une pièce","Un message","Une fleur"], correct:"Une pièce"}
+  ];
+  let current = 0;
+  let correct = 0;
+
+  function render() {
+    if (current >= questions.length) {
+      showFeedback(`🏆 ${correct}/${questions.length} — Excellent !`, true);
+      setTimeout(nextLevel, 1800);
+      return;
+    }
+    const q = questions[current];
+    gameArea.innerHTML = `
+      <div class="card">
+        <div class="level-title">Niveau 8 — Questions sur les traditions ❓</div>
+        <div class="level-desc">Question ${current+1}/${questions.length}</div>
+        <div style="background:rgba(255,215,0,0.2); padding:22px; border-radius:15px; margin:20px 0; font-size:1.15em; text-align:center;">
+          ${q.q}
+        </div>
+        <div class="options" id="opts"></div>
+      </div>
+    `;
+    const opts = document.getElementById('opts');
+    q.options.forEach(o => {
+      const el = document.createElement('div');
+      el.className = 'option';
+      el.textContent = o;
+      el.addEventListener('click', () => {
+        if (el.classList.contains('correct') || el.classList.contains('wrong')) return;
+        if (o === q.correct) {
+          el.classList.add('correct');
+          correct++; score += 7;
+        } else {
+          el.classList.add('wrong');
+          opts.querySelectorAll('.option').forEach(x => {
+            if (x.textContent === q.correct) x.classList.add('correct');
+          });
+        }
+        opts.querySelectorAll('.option').forEach(x => x.style.pointerEvents = 'none');
+        updateProgress();
+        setTimeout(() => { current++; render(); }, 1500);
+      });
+      opts.appendChild(el);
+    });
+  }
+  render();
+}
+
+/* === УРОВЕНЬ 9: ВЫБРАТЬ ПОЖЕЛАНИЕ === */
+function renderChooseWish() {
+  const situations = [
+    {sit:"C'est le 31 décembre à minuit. Vous voulez souhaiter une bonne année à votre ami.", correct:"Bonne année !"},
+    {sit:"Vous écrivez une carte officielle à un collègue en janvier.", correct:"Meilleurs vœux !"},
+    {sit:"Vous voulez souhaiter la santé et le bonheur à votre grand-mère.", correct:"Bonne santé et beaucoup de bonheur !"},
+    {sit:"Vous portez un toast avec du champagne.", correct:"Que cette année soit pleine de joie !"},
+    {sit:"Vous encouragez un ami qui commence un nouveau projet.", correct:"Tous mes vœux de réussite !"},
+    {sit:"Vous voulez dire que le nouvel an est un nouveau commencement.", correct:"Une nouvelle année, un nouveau départ !"}
+  ];
+  let current = 0;
+  let correct = 0;
+
+  function render() {
+    if (current >= situations.length) {
+      showFeedback(`💌 ${correct}/${situations.length} — Vous maîtrisez les vœux !`, true);
+      setTimeout(nextLevel, 1800);
+      return;
+    }
+    const s = situations[current];
+    const options = [s.correct];
+    while (options.length < 4) {
+      const r = vocab.wishes[Math.floor(Math.random()*vocab.wishes.length)].fr;
+      if (!options.includes(r)) options.push(r);
+    }
+    options.sort(() => Math.random()-0.5);
+
+    gameArea.innerHTML = `
+      <div class="card">
+        <div class="level-title">Niveau 9 — Choisir le bon vœu 💌</div>
+        <div class="level-desc">Situation ${current+1}/${situations.length}</div>
+        <div style="background:rgba(255,100,100,0.2); padding:20px; border-radius:15px; margin:20px 0; font-style:italic; text-align:center; font-size:1.1em;">
+          🎆 ${s.sit}
+        </div>
+        <div class="options" id="opts"></div>
+      </div>
+    `;
+    const opts = document.getElementById('opts');
+    options.forEach(o => {
+      const d = document.createElement('div');
+      d.className = 'option';
+      d.textContent = o;
+      d.addEventListener('click', () => {
+        if (d.classList.contains('correct') || d.classList.contains('wrong')) return;
+        if (o === s.correct) {
+          d.classList.add('correct');
+          correct++; score += 7;
+        } else {
+          d.classList.add('wrong');
+          opts.querySelectorAll('.option').forEach(el => {
+            if (el.textContent === s.correct) el.classList.add('correct');
+          });
+        }
+        opts.querySelectorAll('.option').forEach(el => el.style.pointerEvents = 'none');
+        updateProgress();
+        setTimeout(() => { current++; render(); }, 1600);
+      });
+      opts.appendChild(d);
+    });
+  }
+  render();
+}
+
+/* === УРОВЕНЬ 10: ИДИОМЫ === */
+function renderMatchExpressions() {
+  const expressions = [
+    {fr:"faire la fête", ru:"праздновать, веселиться"},
+    {fr:"danser jusqu'au matin", ru:"танцевать до утра"},
+    {fr:"s'embrasser à minuit", ru:"целоваться в полночь"},
+    {fr:"échanger des cadeaux", ru:"обмениваться подарками"},
+    {fr:"prendre de bonnes résolutions", ru:"давать обещания на НГ"},
+    {fr:"tourner la page", ru:"перевернуть страницу"},
+    {fr:"accueillir la nouvelle année", ru:"встречать новый год"},
+    {fr:"se réunir en famille", ru:"собираться семьёй"}
+  ];
+  const shuffledWords = [...expressions].sort(() => Math.random()-0.5);
+  const shuffledRu = [...expressions].sort(() => Math.random()-0.5);
+  let selectedWord = null;
+  let matched = 0;
+
+  gameArea.innerHTML = `
+    <div class="card">
+      <div class="level-title">Niveau 10 — Expressions idiomatiques 💫</div>
+      <div class="level-desc">Associez les expressions françaises à leur traduction.</div>
+      <div class="cards-3d" id="words"></div>
+      <div class="cards-3d" id="ru"></div>
+    </div>
+  `;
+  const wordsDiv = document.getElementById('words');
+  const ruDiv = document.getElementById('ru');
+
+  shuffledWords.forEach(w => {
+    const d = document.createElement('div');
+    d.className = 'card-3d';
+    d.textContent = w.fr;
+    d.dataset.id = w.fr;
+    d.addEventListener('click', () => {
+      if (d.classList.contains('correct')) return;
+      wordsDiv.querySelectorAll('.card-3d').forEach(c => c.classList.remove('selected'));
+      d.classList.add('selected');
+      selectedWord = w.fr;
+    });
+    wordsDiv.appendChild(d);
+  });
+
+  shuffledRu.forEach(w => {
+    const d = document.createElement('div');
+    d.className = 'card-3d';
+    d.textContent = w.ru;
+    d.dataset.id = w.fr;
+    d.addEventListener('click', () => {
+      if (!selectedWord || d.classList.contains('correct')) return;
+      const wordCard = wordsDiv.querySelector(`[data-id="${CSS.escape(selectedWord)}"]`);
+      if (selectedWord === w.fr) {
+        wordCard.classList.remove('selected');
+        wordCard.classList.add('correct');
+        d.classList.add('correct');
+        matched++;
+        score += 6;
+        updateProgress();
+        if (matched === expressions.length) {
+          showFeedback("✨ Excellent ! Vous comprenez les expressions !", true);
+          setTimeout(nextLevel, 1800);
+        }
+      } else {
+        wordCard.classList.add('wrong');
+        d.classList.add('wrong');
+        setTimeout(() => {
+          wordCard.classList.remove('wrong','selected');
+          d.classList.remove('wrong');
+        }, 700);
+      }
+      selectedWord = null;
+    });
+    ruDiv.appendChild(d);
+  });
+}
+
+/* === УРОВЕНЬ 11: СОРТИРОВКА === */
+function renderSort() {
+  const categories = {
+    "🍽️ Nourriture & Boissons": ["le champagne","les huîtres","le foie gras","le saumon fumé","la bûche de Noël","les fruits de mer"],
+    "🎉 Actions & Activités": ["faire la fête","danser jusqu'au matin","trinquer","s'embrasser à minuit","échanger des cadeaux","prendre de bonnes résolutions"]
+  };
+  const allItems = Object.values(categories).flat().sort(() => Math.random()-0.5);
+  const placed = {"🍽️ Nourriture & Boissons":[], "🎉 Actions & Activités":[]};
+
+  gameArea.innerHTML = `
+    <div class="card">
+      <div class="level-title">Niveau 11 — Trier par catégorie 📦</div>
+      <div class="level-desc">Cliquez sur un mot, puis sur la bonne catégorie.</div>
+      <div class="word-bank" id="bank"></div>
+      <div class="sort-container" id="zones"></div>
+    </div>
+  `;
+  const bank = document.getElementById('bank');
+  let selectedItem = null;
+  allItems.forEach(w => {
+    const c = document.createElement('span');
+    c.className = 'word-chip';
+    c.textContent = w;
+    c.addEventListener('click', () => {
+      if (c.classList.contains('used')) return;
+      bank.querySelectorAll('.word-chip').forEach(x => x.style.background = '');
+      c.style.background = 'linear-gradient(145deg, #4488ff, #2244aa)';
+      c.style.color = '#fff';
+      selectedItem = w;
+    });
+    bank.appendChild(c);
+  });
+
+  const zones = document.getElementById('zones');
+  Object.keys(categories).forEach(cat => {
+    const z = document.createElement('div');
+    z.className = 'sort-zone';
+    z.innerHTML = `<h3>${cat}</h3>`;
+    z.addEventListener('click', () => {
+      if (!selectedItem) return;
+      if (categories[cat].includes(selectedItem)) {
+        placed[cat].push(selectedItem);
+        const chip = [...bank.children].find(c => c.textContent === selectedItem);
+        if (chip) { chip.classList.add('used'); }
+        const item = document.createElement('div');
+        item.className = 'item';
+        item.textContent = selectedItem;
+        z.appendChild(item);
+        score += 5;
+        updateProgress();
+        const total = Object.values(placed).flat().length;
+        if (total === allItems.length) {
+          showFeedback("🎊 Tri parfait !", true);
+          setTimeout(nextLevel, 1800);
+        }
+      } else {
+        showFeedback("❌ Ce mot n'est pas dans cette catégorie", false);
+      }
+      selectedItem = null;
+    });
+    zones.appendChild(z);
+  });
+}
+
+/* === УРОВЕНЬ 12: ТЕКСТ B1 === */
+function renderB1Text() {
+  const text = `Les traditions du Nouvel An dans le monde. Le Nouvel An est une fête célébrée dans de nombreux pays, mais les traditions sont très {1}. En Espagne, les habitants mangent douze {2} à minuit pour {3} la chance. En Italie, on mange des {4} qui symbolisent la richesse et la {5}. Au Japon, les {6} des temples sonnent 108 fois pour {7} les esprits. Au Brésil, beaucoup de personnes portent des vêtements {8}, car cette couleur symbolise la {9}. En Écosse, la première personne qui entre dans une maison après minuit est censée {10} de la chance à ses habitants. En France, les familles et les amis se {11} autour d'un repas {12} pour célébrer le réveillon de la Saint-Sylvestre. Personnellement, je trouve ces traditions très intéressantes, car elles montrent la {13} des cultures. Malgré leurs différences, les gens partagent le même {14} : commencer une nouvelle année avec {15}, santé et réussite.`;
+  const blanks = {
+    "1":"différentes", "2":"raisins", "3":"attirer", "4":"lentilles", "5":"prospérité",
+    "6":"cloches", "7":"purifier", "8":"blancs", "9":"paix", "10":"apporter",
+    "11":"réunissent", "12":"festif", "13":"diversité", "14":"espoir", "15":"bonheur"
+  };
+  const bank = Object.values(blanks).sort(() => Math.random()-0.5);
+  const answers = {};
+  let currentBlank = "1";
+
+  function render() {
+    let html = text;
+    for (let k in blanks) {
+      const val = answers[k] || "______";
+      html = html.replace(`{${k}}`, `<span class="blank" data-k="${k}">${val}</span>`);
+    }
+    gameArea.innerHTML = `
+      <div class="card">
+        <div class="level-title">Niveau 12 — Texte B1 : Les traditions 📚</div>
+        <div class="level-desc">Complétez le texte sur les traditions du monde.</div>
+        <div class="story-text">${html}</div>
+        <div class="word-bank" id="bank"></div>
+      </div>
+    `;
+    document.querySelectorAll('.blank').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.blank').forEach(x => x.style.background = '');
+        b.style.background = 'rgba(255,215,0,0.35)';
+        currentBlank = b.dataset.k;
+      });
+    });
+    const bankDiv = document.getElementById('bank');
+    bank.forEach(w => {
+      const c = document.createElement('span');
+      c.className = 'word-chip';
+      c.textContent = w;
+      if (Object.values(answers).includes(w)) c.classList.add('used');
+      c.addEventListener('click', () => {
+        if (!currentBlank) return;
+        answers[currentBlank] = w;
+        score += 3;
+        updateProgress();
+        if (Object.keys(answers).length === Object.keys(blanks).length) {
+          let allCorrect = true;
+          for (let k in blanks) {
+            if (answers[k] !== blanks[k]) { allCorrect = false; break; }
+          }
+          if (allCorrect) {
+            showFeedback("🎓 Texte parfait ! Niveau B1 maîtrisé !", true);
+            setTimeout(nextLevel, 1800);
+          } else {
+            let html2 = text;
+            for (let k in blanks) {
+              const correct = blanks[k];
+              const given = answers[k];
+              const col = given === correct ? '#88ff88' : '#ff8888';
+              html2 = html2.replace(`{${k}}`, `<span class="blank" style="color:${col}">${given} (${correct})</span>`);
+            }
+            gameArea.innerHTML = `
+              <div class="card">
+                <div class="level-title">📚 Résultat</div>
+                <div class="story-text">${html2}</div>
+                <div class="btn-center"><button class="btn" id="contBtn">Continuer →</button></div>
+              </div>
+            `;
+            document.getElementById('contBtn').addEventListener('click', nextLevel);
+          }
+        } else {
+          render();
+        }
+      });
+      bankDiv.appendChild(c);
+    });
+  }
+  render();
+}
+
+/* === УРОВЕНЬ 13: ОБСУЖДЕНИЕ === */
+function renderDiscussion() {
+  const questions = [
+    "Comment fête-t-on le Nouvel An dans ton pays ?",
+    "Quelle tradition étrangère trouves-tu la plus intéressante ? Pourquoi ?",
+    "Préfères-tu passer le réveillon en famille ou entre amis ? Pourquoi ?",
+    "Quelles nouvelles résolutions aimerais-tu prendre pour la nouvelle année ?",
+    "Aimerais-tu célébrer le Nouvel An dans un autre pays ? Lequel ?"
+  ];
+  let current = 0;
+
+  function render() {
+    if (current >= questions.length) {
+      showFeedback("💭 Merci pour vos réflexions ! La discussion est importante !", true);
+      setTimeout(nextLevel, 2000);
+      return;
+    }
+    gameArea.innerHTML = `
+      <div class="card">
+        <div class="level-title">Niveau 13 — Discussion 💭</div>
+        <div class="level-desc">Question ${current+1}/${questions.length} — Réfléchissez et écrivez votre réponse.</div>
+        <div style="background:rgba(255,215,0,0.2); padding:25px; border-radius:15px; margin:25px 0; font-size:1.2em; text-align:center;">
+          ${questions[current]}
+        </div>
+        <textarea id="answer" style="width:100%; min-height:120px; background:rgba(255,255,255,0.2); border:2px solid #ffd700; color:#fff; padding:15px; border-radius:12px; font-size:1.05em; font-family:inherit;" placeholder="Écrivez votre réponse en français..."></textarea>
+        <div class="btn-center">
+          <button class="btn" id="nextBtn">Suivant →</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      const ans = document.getElementById('answer').value.trim();
+      if (ans.length > 10) {
+        score += 10;
+        updateProgress();
+        current++;
+        render();
+      } else {
+        showFeedback("⚠️ Écrivez au moins quelques mots !", false);
+      }
+    });
+  }
+  render();
+}
+
+/* === УРОВЕНЬ 14: ФИНАЛЬНЫЙ ТЕСТ === */
+function renderFinalTest() {
+  const allVocab = [...vocab.preparations, ...vocab.food, ...vocab.actions];
+  const shuffled = allVocab.sort(() => Math.random()-0.5).slice(0, 15);
+  let current = 0;
+  let correct = 0;
+
+  function render() {
+    if (current >= shuffled.length) {
+      showFeedback(`🏆 ${correct}/${shuffled.length} — Test final réussi !`, true);
+      setTimeout(nextLevel, 1800);
+      return;
+    }
+    const item = shuffled[current];
+    const options = [item.ru];
+    while (options.length < 4) {
+      const r = allVocab[Math.floor(Math.random()*allVocab.length)].ru;
+      if (!options.includes(r)) options.push(r);
+    }
+    options.sort(() => Math.random()-0.5);
+
+    gameArea.innerHTML = `
+      <div class="card">
+        <div class="level-title">Niveau 15 — Test final 🎯</div>
+        <div class="level-desc">Question ${current+1}/${shuffled.length}</div>
+        <div style="text-align:center; font-size:2em; color:#ffd700; margin:25px 0; font-weight:bold;">
+          ${item.fr}
+        </div>
+        <div class="options" id="opts"></div>
+      </div>
+    `;
+    const opts = document.getElementById('opts');
+    options.forEach(o => {
+      const d = document.createElement('div');
+      d.className = 'option';
+      d.textContent = o;
+      d.addEventListener('click', () => {
+        if (d.classList.contains('correct') || d.classList.contains('wrong')) return;
+        if (o === item.ru) {
+          d.classList.add('correct');
+          correct++; score += 6;
+        } else {
+          d.classList.add('wrong');
+          opts.querySelectorAll('.option').forEach(el => {
+            if (el.textContent === item.ru) el.classList.add('correct');
+          });
+        }
+        opts.querySelectorAll('.option').forEach(el => el.style.pointerEvents = 'none');
+        updateProgress();
+        setTimeout(() => { current++; render(); }, 1400);
+      });
+      opts.appendChild(d);
+    });
+  }
+  render();
+}
+
+/* === ФИНАЛ === */
+function showFinal() {
+  let stars = "⭐";
+  if (score > 400) stars = "⭐⭐⭐⭐⭐";
+  else if (score > 300) stars = "⭐⭐⭐⭐";
+  else if (score > 200) stars = "⭐⭐⭐";
+  else if (score > 100) stars = "⭐⭐";
+
+  gameArea.innerHTML = `
+    <div class="card final-screen">
+      <h2>🎆 Félicitations ! 🎆</h2>
+      <div class="stars">${stars}</div>
+      <p style="font-size:1.4em; margin:25px 0;">
+        Vous avez terminé le voyage à travers les traditions du Nouvel An !<br>
+        Score final : <b style="color:#ffd700; font-size:1.5em;">${score}</b> points
+      </p>
+      <div style="background:rgba(0,0,0,0.4); padding:25px; border-radius:15px; margin:25px 0; text-align:left;">
+        <h3 style="color:#ffd700; text-align:center; margin-bottom:15px;">🌍 Épilogue — Un monde uni</h3>
+        <p style="line-height:1.9; font-size:1.05em;">
+          Malgré leurs différences, les traditions du Nouvel An à travers le monde partagent un même espoir :
+          commencer une nouvelle année avec <b>bonheur</b>, <b>santé</b> et <b>réussite</b>.<br><br>
+          Que ce soit en mangeant des raisins en Espagne, en sautant des chaises au Danemark,
+          ou en écoutant 108 coups de cloche au Japon, chaque culture célèbre à sa manière
+          le passage vers un nouveau commencement.<br><br>
+          <span style="color:#ffd700; font-style:italic;">« Bonne année, santé, bonheur et prospérité à tous ! »</span> 🎆🥂
+        </p>
+      </div>
+      <button class="btn" id="restartBtn">Rejouer 🔄</button>
+    </div>
+  `;
+  document.getElementById('progress').style.width = '100%';
+  document.getElementById('progress').textContent = `🏆 Terminé ! Score: ${score}`;
+  document.getElementById('restartBtn').addEventListener('click', () => {
+    currentLevel = 0;
+    score = 0;
+    renderLevel(0);
+  });
+}
+
+/* === ЗАПУСК === */
+renderLevel(0);
+</script>
+
+</body>
+</html>
